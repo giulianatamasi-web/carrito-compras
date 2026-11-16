@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingresar | BookShop</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header>
+    <h1>BookShop</h1>
+    <nav>
+        <ul>
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="productos.html">Productos</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+            <li><a href="carrito.html">Carrito</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+    <div class="login-container">
+
+        <h2>¡Qué bueno verte!</h2>
+
+        <p style="text-align:center; color:#857b72; margin-bottom:25px;">
+            Ingresá a tu cuenta de BookShop.
+        </p>
+
+        <form id="login-form">
+
+            <input
+                type="email"
+                id="usuario"
+                placeholder="Correo electrónico"
+                autocomplete="email"
+                required
+            >
+
+            <input
+                type="password"
+                id="contraseña"
+                placeholder="Contraseña"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" class="boton" id="btnlogin">
+                Iniciar sesión
+            </button>
+
+        </form>
+
+        <div class="separador">O también podés</div>
+
+        <button id="btngoogle" class="boton boton-secundario boton-completo" type="button">
+            Continuar con Google
+        </button>
+
+        <p id="mensaje-login" class="mensaje-formulario"></p>
+
+        <p style="text-align:center; margin-top:20px;">
+            <a href="index.html" style="color:#ad6545;">
+                Volver al inicio
+            </a>
+        </p>
+
+    </div>
+</main>
+
+<footer>
+    <h2>BookShop</h2>
+    <p>Buenos Aires, Argentina</p>
+</footer>
+
+<script type="module" src="login.js"></script>
+
+</body>
+</html>

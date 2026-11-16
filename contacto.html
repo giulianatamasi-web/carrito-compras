@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto | BookShop</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header>
+    <h1>BookShop</h1>
+    <nav>
+        <ul>
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="productos.html">Productos</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+            <li><a href="ingresar.html">Ingresar</a></li>
+            <li><a href="carrito.html">Carrito</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+
+    <div class="titulo-seccion">
+        <p>Estamos para ayudarte</p>
+        <h2>Contactate con nosotros</h2>
+        <span>¿Tenés alguna consulta? Escribinos.</span>
+    </div>
+
+    <div class="contacto-container">
+
+        <form id="form-contacto">
+
+            <input type="text" id="nombre-contacto"
+                placeholder="Tu nombre" required>
+
+            <input type="email" id="email-contacto"
+                placeholder="Tu correo electrónico" required>
+
+            <textarea id="consulta-contacto"
+                placeholder="Escribí tu consulta..." required></textarea>
+
+            <button type="submit" class="boton">
+                Enviar consulta
+            </button>
+
+        </form>
+
+        <p id="mensaje-contacto" class="mensaje-formulario"></p>
+
+    </div>
+
+</main>
+
+<footer>
+    <h2>BookShop</h2>
+    <p>Buenos Aires, Argentina</p>
+    <p>© 2026 BookShop. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+    document.getElementById("form-contacto").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        document.getElementById("mensaje-contacto").textContent =
+            "¡Gracias por comunicarte con BookShop! Este formulario todavía no envía mensajes.";
+
+        this.reset();
+    });
+</script>
+
+</body>
+</html>
+

@@ -1,32 +1,75 @@
-    <!DOCTYPE html>
-<html lang="en">
+
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BookShop</title>
+    <title>BookShop | Tu próxima historia</title>
     <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
 </head>
 <body>
-    <header>
-        <h1>BookShop</h1>
-        <nav>
-            <ul>
-                <li><a href="index.html">Inicio</a></li>
-                <li><a href="productos.html">Productos</a></li>
-                <li><a href="contacto.html">Contacto</a></li>
-                <li><a href="carrito.html">Carrito</a></li>
-            </ul>
-        </nav>
-    </header>
-    <main id="boxproductos">
-        
-    </main>
-    <footer>
-        <h2>BookShop</h2>
-        <p>Av. Siempre Viva 550</p>
-        <p>+54 9 351 3325737</p>
-    </footer>
 
-    <script src="cargarproductos.js"></script>
+<header>
+    <h1>BookShop</h1>
+    <nav>
+        <ul>
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="productos.html">Productos</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+            <li><a href="ingresar.html">Ingresar</a></li>
+            <li>
+                <a href="carrito.html" class="carrito-link">
+                    <span class="material-symbols-outlined">shopping_cart</span>
+                    Carrito
+                    <span id="contadorcarrito">0</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="hero-contenido">
+            <small>BIENVENIDO A BOOKSHOP</small>
+
+            <h2>Hay historias que merecen ser descubiertas.</h2>
+
+            <p>
+                Explorá nuestra selección de libros y encontrá
+                esa historia que estabas buscando.
+                Tu próxima aventura comienza con una página.
+            </p>
+
+            <a href="productos.html" class="boton">
+                Explorar libros
+            </a>
+        </div>
+    </section>
+
+    <section style="margin-top: 65px;">
+        <div class="titulo-seccion">
+            <p>Descubrí nuestra tienda</p>
+            <h2>Un libro, mil emociones</h2>
+            <span>Elegí tu próxima lectura entre nuestras colecciones.</span>
+            <br>
+            <a href="productos.html" class="boton">
+                Ver todos los libros
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <h2>BookShop</h2>
+    <p>Buenos Aires, Argentina</p>
+    <p>© 2026 BookShop. Todos los derechos reservados.</p>
+</footer>
+
+<script type="module" src="comun.js"></script>
+
 </body>
 </html>
