@@ -1,62 +1,25 @@
+import { db } from "./firebase.js";
+import {
+    collection,
+    getDocs
+} from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
-const productos = [
-    {
-        id: 1,
-        nombre: "Boulevard Libro 1",
-        imagen: "boulevard 1.avif",
-        precio: 40000,
-        stock: 25,
-        descripcion: "Una historia de amor, emociones y decisiones que dejan huella."
-    },
-    {
-        id: 2,
-        nombre: "Boulevard Libro 2",
-        imagen: "boulevard 2.png",
-        precio: 38000,
-        stock: 18,
-        descripcion: "Continuá descubriendo esta historia llena de sentimientos."
-    },
-    {
-        id: 3,
-        nombre: "Boulevard Libro 3",
-        imagen: "boulevard 3.jpg",
-        precio: 41000,
-        stock: 30,
-        descripcion: "Una nueva parte de la colección Boulevard."
-    },
-    {
-        id: 4,
-        nombre: "Combo 3 Libros Boulevard",
-        imagen: "boulevard combo 3.png",
-        precio: 90000,
-        stock: 20,
-        descripcion: "Llevate los tres libros de Boulevard en un solo combo."
-    },
-    {
-        id: 5,
-        nombre: "Alas de sangre",
-        imagen: "alas de sangre.jpg",
-        precio: 40000,
-        stock: 16,
-        descripcion: "Una aventura de fantasía, desafíos y secretos."
-    },
-    {
-        id: 6,
-        nombre: "Alas de hierro",
-        imagen: "alas de hierro.png",
-        precio: 38000,
-        stock: 34,
-        descripcion: "Continuá la aventura de esta colección fantástica."
-    },
-    {
-        id: 7,
-        nombre: "Alas de ónix",
-        imagen: "alas de onix.png",
-        precio: 40000,
-        stock: 12,
-        descripcion: "Una historia que continúa expandiendo este universo."
-    }
-];
+// Cuando el stock en Firestore es texto (ej: "disponible") y no un número,
+// se permite elegir hasta esta cantidad por compra.
+const STOCK_SIN_LIMITE = 99;
+
+// Por si el campo "imagen" en Firestore tiene el nombre del libro en vez del
+// nombre del archivo, se busca el archivo por nombre. Lo ideal es guardar en
+// Firestore el nombre del archivo (ej: "boulevard 1.avif").
+const IMAGENES_POR_NOMBRE = {
+    "boulevard libro 1": "boulevard 1.avif",
+    "boulevard libro 2": "boulevard 2.png",
+    "boulevard libro 3": "boulevard 3.jpg",
+    "combo 3 libros boulevard": "boulevard combo 3.png",
+    "alas de sangre": "alas de sangre.jpg",
+    "alas de hierro": "alas de hierro.png",
+    "alas de ónix": "alas de onix.png"
+};
 
 const formatoPrecio = (precio) => {
     return new Intl.NumberFormat("es-AR", {
@@ -66,71 +29,171 @@ const formatoPrecio = (precio) => {
     }).format(precio);
 };
 
-const cargarProductos = () => {
+// Evita que texto de la base de datos se interprete como HTML.
+const escapar = (texto) => {
+    return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+};
+
+const resolverImagen = (datos) => {
+    const imagen = String(datos.imagen ?? "").trim();
+
+    if (/\.(avif|png|jpe?g|webp|gif|svg)$/i.test(imagen)) {
+        return imagen;
+    }
+
+    return (
+        IMAGENES_POR_NOMBRE[imagen.toLowerCase()] ||
+        IMAGENES_POR_NOMBRE[String(datos.nombre ?? "").trim().toLowerCase()] ||
+        ""
+    );
+};
+
+// Devuelve el stock como número (para limitar cantidades) y como texto
+// (para mostrarlo). Acepta número, número en texto o texto como "disponible".
+const normalizarStock = (valor) => {
+    if (typeof valor === "number" && !Number.isNaN(valor)) {
+        const n = Math.max(0, valor);
+        return { stock: n, stockTexto: `${n} unidades` };
+    }
+
+    const texto = String(valor ?? "").trim().toLowerCase();
+
+    if (texto !== "" && !Number.isNaN(Number(texto))) {
+        const n = Math.max(0, Number(texto));
+        return { stock: n, stockTexto: `${n} unidades` };
+    }
+
+    if (/agot|sin stock|no disponible/.test(texto)) {
+        return { stock: 0, stockTexto: "Agotado" };
+    }
+
+    return { stock: STOCK_SIN_LIMITE, stockTexto: "Disponible" };
+};
+
+// Convierte un documento de Firestore en el producto que usa el resto del sitio.
+const armarProducto = (documento) => {
+    const datos = documento.data();
+
+    return {
+        id: documento.id,
+        nombre: datos.nombre ?? "",
+        imagen: resolverImagen(datos),
+        precio: Number(datos.precio) || 0,
+        descripcion: datos.descripcion ?? "",
+        ...normalizarStock(datos.stock)
+    };
+};
+
+const obtenerProductos = async () => {
+    const snapshot = await getDocs(collection(db, "productos"));
+
+    return snapshot.docs
+        .map(armarProducto)
+        .sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+};
+
+const crearTarjeta = (producto) => {
+    const tarjeta = document.createElement("article");
+
+    tarjeta.id = "boxproducto";
+
+    tarjeta.innerHTML = `
+        <img src="${escapar(producto.imagen)}" alt="${escapar(producto.nombre)}">
+
+        <h2 id="nombre">${escapar(producto.nombre)}</h2>
+
+        <p id="detalle">${escapar(producto.descripcion)}</p>
+
+        <h3 id="precio">${formatoPrecio(producto.precio)}</h3>
+
+        <p id="stock">Stock: ${escapar(producto.stockTexto)}</p>
+
+        <div class="controles-cantidad">
+            <button type="button" data-accion="restar">−</button>
+            <span>1</span>
+            <button type="button" data-accion="sumar">+</button>
+        </div>
+
+        <button class="boton boton-completo" type="button">
+            Ver producto
+        </button>
+    `;
+
+    let cantidad = 1;
+
+    const contador = tarjeta.querySelector(".controles-cantidad span");
+    const botonesCantidad = tarjeta.querySelectorAll(".controles-cantidad button");
+
+    botonesCantidad[0].addEventListener("click", () => {
+        if (cantidad > 1) {
+            cantidad--;
+            contador.textContent = cantidad;
+        }
+    });
+
+    botonesCantidad[1].addEventListener("click", () => {
+        if (cantidad < producto.stock) {
+            cantidad++;
+            contador.textContent = cantidad;
+        }
+    });
+
+    tarjeta.querySelector(".boton").addEventListener("click", () => {
+        const productoSeleccionado = {
+            ...producto,
+            cantidadSeleccionada: cantidad
+        };
+
+        localStorage.setItem(
+            "producto",
+            JSON.stringify(productoSeleccionado)
+        );
+
+        window.location.href = "detalle.html";
+    });
+
+    return tarjeta;
+};
+
+const cargarProductos = async () => {
     const contenedor = document.getElementById("boxproductos");
 
-    productos.forEach(producto => {
-        const tarjeta = document.createElement("article");
+    contenedor.innerHTML = `<p class="mensaje">Cargando libros...</p>`;
 
-        tarjeta.id = "boxproducto";
+    try {
+        const productos = await obtenerProductos();
 
-        tarjeta.innerHTML = `
-            <img src="${producto.imagen}" alt="${producto.nombre}">
+        contenedor.innerHTML = "";
 
-            <h2 id="nombre">${producto.nombre}</h2>
+        if (productos.length === 0) {
+            contenedor.innerHTML = `<p class="mensaje">Todavía no hay libros cargados.</p>`;
+            return;
+        }
 
-            <p id="detalle">${producto.descripcion}</p>
-
-            <h3 id="precio">${formatoPrecio(producto.precio)}</h3>
-
-            <p id="stock">Disponibles: ${producto.stock}</p>
-
-            <div class="controles-cantidad">
-                <button type="button" data-accion="restar">−</button>
-                <span>1</span>
-                <button type="button" data-accion="sumar">+</button>
-            </div>
-
-            <button class="boton boton-completo" type="button">
-                Ver producto
-            </button>
+        productos.forEach((producto) => {
+            contenedor.appendChild(crearTarjeta(producto));
+        });
+    } catch (error) {
+        console.error("No se pudieron cargar los productos:", error);
+        contenedor.innerHTML = `
+            <p class="mensaje">
+                No pudimos cargar los libros. Probá de nuevo en unos minutos.
+            </p>
         `;
-
-        let cantidad = 1;
-
-        const contador = tarjeta.querySelector(".controles-cantidad span");
-        const botonesCantidad = tarjeta.querySelectorAll(".controles-cantidad button");
-
-        botonesCantidad[0].addEventListener("click", () => {
-            if (cantidad > 1) {
-                cantidad--;
-                contador.textContent = cantidad;
-            }
-        });
-
-        botonesCantidad[1].addEventListener("click", () => {
-            if (cantidad < producto.stock) {
-                cantidad++;
-                contador.textContent = cantidad;
-            }
-        });
-
-        tarjeta.querySelector(".boton").addEventListener("click", () => {
-            const productoSeleccionado = {
-                ...producto,
-                cantidadSeleccionada: cantidad
-            };
-
-            localStorage.setItem(
-                "producto",
-                JSON.stringify(productoSeleccionado)
-            );
-
-            window.location.href = "detalle.html";
-        });
-
-        contenedor.appendChild(tarjeta);
-    });
+    }
 };
 
 cargarProductos();
+
+
+
+        
+
+
+           
