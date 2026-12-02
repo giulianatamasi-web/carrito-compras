@@ -4,13 +4,10 @@ import {
     getDocs
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
-// Cuando el stock en Firestore es texto (ej: "disponible") y no un número,
-// se permite elegir hasta esta cantidad por compra.
+
 const STOCK_SIN_LIMITE = 99;
 
-// Por si el campo "imagen" en Firestore tiene el nombre del libro en vez del
-// nombre del archivo, se busca el archivo por nombre. Lo ideal es guardar en
-// Firestore el nombre del archivo (ej: "boulevard 1.avif").
+
 const IMAGENES_POR_NOMBRE = {
     "boulevard libro 1": "boulevard 1.avif",
     "boulevard libro 2": "boulevard 2.png",
